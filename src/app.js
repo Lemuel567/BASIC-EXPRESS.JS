@@ -1,15 +1,18 @@
-import { createDecipheriv } from 'crypto'
+
 import express from 'express'
 import fs from 'fs'
+import morgan from 'morgan'
 
 const app = express()
+
 const port =  6004
 const students = JSON.parse(fs.readFileSync('./students.json', 'utf-8'))
 app.use(express.json())
+app.use(morgan('dev'))
 
-// to get all students
 
-app.get('/', (req,res) => {
+
+const getAllStudents= (req,res) => {
    try{
     res.status(200).json({
         'status': 'success',
@@ -26,12 +29,9 @@ app.get('/', (req,res) => {
             
         })
     }
-})
+}
 
-
-// add a student
-
-app.post('/', (req,res) => {
+const addStudent = (req,res) => {
     const id = students[students.length - 1].ID + 1
     const NewStudent = Object.assign({ID :id}, req.body)
     students.push(NewStudent)
@@ -49,9 +49,10 @@ app.post('/', (req,res) => {
 
     })
 })
-})
+}
+ 
 
-app.delete('/:id', (req,res) => {
+const removeStudent = (req,res) => {
        const nID = req.params.id * 1
        const findID = students.find(student => student.ID === nID)
        if(!findID){
@@ -76,9 +77,9 @@ app.delete('/:id', (req,res) => {
     })
     }
     )
-})
+}
 
-app.patch('/:id', (req,res) => {
+const update = (req,res) => {
   const newID = req.params.id * 1
   const findID = students.find(student => student.ID === newID)
    if(!findID){
@@ -104,7 +105,18 @@ app.patch('/:id', (req,res) => {
     }
     )
 
-})
+}
+
+
+
+
+
+app.get('/', getAllStudents) 
+app.post('/', addStudent) 
+app.delete('/:id', removeStudent)
+app.patch('/:id', update)
+
+
 app.listen(port, () => {
     console.log(`server has started at port number ${port}`)
 })
